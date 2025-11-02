@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartQueue Medis - Pendaftaran Pasien</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #00b4d8, #0096c7);
+      color: #fff;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      padding: 40px 60px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      backdrop-filter: blur(6px);
+      animation: fadeIn 1s ease;
+    }
+
+    h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      color: rgba(255,255,255,0.9);
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    button {
+      background-color: #fff;
+      color: #00b4d8;
+      border: none;
+      padding: 15px 50px;
+      font-size: 22px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    button:hover {
+      background-color: #0096c7;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .nomor {
+      margin-top: 40px;
+      font-size: 64px;
+      font-weight: 800;
+      color: #ffe600;
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+
+    .nomor.show {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    footer {
+      position: absolute;
+      bottom: 20px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🏥 SmartQueue Medis</h1>
+    <p>Ambil nomor antrian untuk pemeriksaan atau pelayanan medis Anda</p>
+    <button id="ambil">Ambil Nomor Antrian</button>
+    <div class="nomor" id="hasil">-</div>
+  </div>
+  <footer>SmartQueue Medis © 2025 • Klinik Pintar Indonesia</footer>
+
+  <script>
+    const ws = new WebSocket("ws://" + location.host + "/ws");
+    const hasil = document.getElementById("hasil");
+    const btn = document.getElementById("ambil");
+
+    btn.onclick = () => {
+      ws.send(JSON.stringify({ type: "ambil" }));
+      hasil.classList.remove("show");
+    };
+
+    ws.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.type === "nomor_anda") {
+        hasil.textContent = "Nomor Anda: " + d.nomor;
+        hasil.classList.add("show");
+      }
+    };
+  </script>
+</body>
+</html>

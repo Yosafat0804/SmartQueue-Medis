@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartQueue Medis - Panel Petugas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #38b000, #70e000);
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 40px;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    p {
+      color: rgba(255,255,255,0.9);
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    button {
+      background-color: #fff;
+      color: #38b000;
+      border: none;
+      padding: 20px 60px;
+      font-size: 22px;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    button:hover {
+      background-color: #38b000;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .info {
+      margin-top: 50px;
+      font-size: 30px;
+      font-weight: 600;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    footer {
+      position: absolute;
+      bottom: 20px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+  <h1>Panel Petugas Klinik</h1>
+  <p>Gunakan tombol di bawah untuk memanggil pasien berikutnya</p>
+
+  <button id="next">🔔 Panggil Pasien Selanjutnya</button>
+  <div class="info" id="info">Menunggu data antrian...</div>
+
+  <footer>SmartQueue Medis © 2025 • Petugas Loket</footer>
+
+  <script>
+    const ws = new WebSocket("ws://" + location.host + "/ws");
+    const info = document.getElementById("info");
+    document.getElementById("next").onclick = () =>
+      ws.send(JSON.stringify({ type: "panggil" }));
+
+    ws.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.type === "display") {
+        info.textContent = d.sedang
+          ? `👩‍⚕️ Sedang Dilayani: ${d.sedang} | 🕓 Menunggu: ${d.total}`
+          : "Belum ada pasien yang dipanggil";
+      }
+    };
+  </script>
+</body>
+</html>

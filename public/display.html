@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartQueue Medis - Display Ruang Tunggu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #0077b6, #90e0ef);
+      color: #fff;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+      text-shadow: 0 5px 12px rgba(0,0,0,0.4);
+    }
+
+    .nomor {
+      font-size: 180px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .nomor.show {
+      color: #ffdd00;
+      transform: scale(1.15);
+    }
+
+    .waiting {
+      font-size: 36px;
+      margin-top: 15px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    #enableSound {
+      background: #ffdd00;
+      color: #0077b6;
+      font-weight: bold;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 12px;
+      font-size: 18px;
+      margin-top: 25px;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+      transition: transform 0.2s;
+    }
+    #enableSound:hover {
+      transform: scale(1.05);
+    }
+
+    footer {
+      position: absolute;
+      bottom: 25px;
+      font-size: 18px;
+      color: rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+  <h1>🔊 Nomor Antrian Saat Ini</h1>
+  <div id="now" class="nomor">-</div>
+  <div id="sisa" class="waiting">Menunggu koneksi ke server...</div>
+  <button id="enableSound">Aktifkan Suara 🔈</button>
+  <footer>SmartQueue Medis © 2025 • Klinik Pintar Indonesia</footer>
+
+  <script>
+    const ws = new WebSocket("ws://" + location.host + "/ws");
+    const now = document.getElementById("now");
+    const sisa = document.getElementById("sisa");
+    const btn = document.getElementById("enableSound");
+
+    let lastNumber = null;
+    let soundEnabled = false;
+
+    btn.onclick = () => {
+      soundEnabled = true;
+      // Ucapan tes
+      const test = new SpeechSynthesisUtterance("Suara aktif. Display siap digunakan.");
+      test.lang = "id-ID";
+      speechSynthesis.speak(test);
+      btn.style.display = "none";
+    };
+
+    ws.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.type === "display") {
+        now.textContent = d.sedang || "-";
+        now.classList.remove("show");
+        void now.offsetWidth;
+        now.classList.add("show");
+
+        sisa.textContent = d.total > 0
+          ? `🧍 Pasien menunggu: ${d.total}`
+          : "Tidak ada pasien dalam antrian";
+
+        // 🔊 Putar suara otomatis jika nomor berubah
+        if (soundEnabled && d.sedang && d.sedang !== lastNumber) {
+          playAnnouncement(d.sedang);
+          lastNumber = d.sedang;
+        }
+      }
+    };
+
+    function playAnnouncement(nomor) {
+      const msg = new SpeechSynthesisUtterance(`Nomor ${nomor}, silakan masuk ke ruang pemeriksaan`);
+      msg.lang = "id-ID";
+      msg.rate = 0.9;
+      msg.pitch = 1.0;
+      msg.volume = 1.0;
+      speechSynthesis.speak(msg);
+    }
+  </script>
+</body>
+</html>
